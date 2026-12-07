@@ -10,6 +10,9 @@ jobs:
   release:
     if: "!contains(github.event.commits[0].message, '[skip ci]')"
     runs-on: ubuntu-x64
+    permissions:
+      contents: read
+      id-token: write # Required for npm Trusted Publishing (OIDC)
 
     steps:
       - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
@@ -17,7 +20,7 @@ jobs:
           token: ${{ secrets.GH_TOKEN }}
       - uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3.9.1
         with:
-          node-version: '18'    
+          node-version: '24' # npm 11.5.1+ is required for Trusted Publishing
 
       - name: Install npm dependencies
         run: npm install
@@ -33,12 +36,12 @@ jobs:
         
       - name: Run automated release process with semantic-release
         if: github.event_name == 'push'
-        uses: cycjimmy/semantic-release-action@8e58d20d0f6c8773181f43eb74d6a05e3099571d # v3.4.2
+        uses: cycjimmy/semantic-release-action@ad51787758d9654d5a75150a89a6fa9b3ccef95e # v8.1.4
         with:
+          semantic_version: 25 # 25.x supports npm Trusted Publishing, 26 needs Node 26
           extra_plugins: |
-            @semantic-release/changelog
-            @semantic-release/git
-          branch: main
+            @semantic-release/changelog@7.0.0
+            @semantic-release/git@11.0.1
+          branches: main
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
