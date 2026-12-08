@@ -1,3 +1,11 @@
+## [1.3.1](https://github.com/TwilioDevEd/message-segment-calculator/compare/v1.3.0...v1.3.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** publish to npm with Trusted Publishing ([e190253](https://github.com/TwilioDevEd/message-segment-calculator/commit/e190253ffa4531533dd5c9c2c8dfb727ec254525))
+* **ci:** publish to npm with Trusted Publishing ([c3437af](https://github.com/TwilioDevEd/message-segment-calculator/commit/c3437af9cb77406a97e834610284eff458738a09))
+
 # [1.3.0](https://github.com/TwilioDevEd/message-segment-calculator/compare/v1.2.0...v1.3.0) (2026-09-02)
 
 
