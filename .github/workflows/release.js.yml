@@ -23,7 +23,7 @@ jobs:
           node-version: '24' # npm 11.5.1+ is required for Trusted Publishing
 
       - name: Install npm dependencies
-        run: npm install
+        run: npm ci
 
       - name: Lint 
         run: npm run lint
