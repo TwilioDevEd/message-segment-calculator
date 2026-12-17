@@ -1,4 +1,3 @@
-
 name: Prepare release and publish package to NPM
 
 on:
@@ -6,9 +5,50 @@ on:
     branches:
       - main
 
-jobs: 
-  release:
+jobs:
+  # Build job: runs install scripts, lint, tests and the build.
+  # It has no OIDC token and no PAT, so these tools cannot publish or push.
+  build:
     if: "!contains(github.event.commits[0].message, '[skip ci]')"
+    runs-on: ubuntu-x64
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3.9.1
+        with:
+          node-version: '24' # npm 11.5.1+ is required for Trusted Publishing
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run release
+
+      # Both paths are uploaded in one artifact. The least common ancestor is
+      # the workspace root, so files are restored as dist/... and docs/scripts/...
+      - name: Upload build output
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-build
+          path: |
+            dist
+            docs/scripts
+          if-no-files-found: error
+
+  # Release job: has the OIDC token and the PAT, but does not run any build tool.
+  release:
+    needs: build
+    if: github.event_name == 'push'
     runs-on: ubuntu-x64
     permissions:
       contents: read
@@ -22,20 +62,12 @@ jobs:
         with:
           node-version: '24' # npm 11.5.1+ is required for Trusted Publishing
 
-      - name: Install npm dependencies
-        run: npm ci
+      - name: Download build output
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-build
 
-      - name: Lint 
-        run: npm run lint
-
-      - name: Test
-        run: npm test
-
-      - name: Build
-        run: npm run release
-        
       - name: Run automated release process with semantic-release
-        if: github.event_name == 'push'
         uses: cycjimmy/semantic-release-action@ad51787758d9654d5a75150a89a6fa9b3ccef95e # v8.1.4
         with:
           semantic_version: 25 # 25.x supports npm Trusted Publishing, 26 needs Node 26

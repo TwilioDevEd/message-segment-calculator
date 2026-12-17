@@ -30,7 +30,7 @@
     "test:e2e": "npx playwright test",
     "test:e2e:ui": "npx playwright test --ui",
     "test:manual": "node scripts/manual-test-plan.js",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "jest": {
     "testPathIgnorePatterns": [
